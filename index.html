@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>○○치과</title>
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #555;
+    --surface: #fff;
+    --surface-gray: #f6f8fb;
+    --accent: #1b6ca8;
+    --accent-dark: #134e7e;
+    --accent-light: #e8f2fb;
+    --line: #e0e0e0;
+    --white: #fff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  /* ── 맨 위 메뉴 줄 ── */
+  .nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5vw;
+    height: 68px;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+  }
+  .nav-logo {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--ink); }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover, .nav-links a:focus-visible { color: var(--accent); }
+  .nav-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .nav-cta {
+    background: var(--accent) !important;
+    color: var(--white) !important;
+    padding: 0.45rem 1.1rem;
+    border-radius: 4px;
+    transition: background 0.2s !important;
+  }
+  .nav-cta:hover { background: var(--accent-dark) !important; }
+  .nav-toggle {
+    display: none;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    color: var(--ink);
+    min-width: 44px; min-height: 44px;
+    align-items: center; justify-content: center;
+  }
+
+  /* ── 플로팅 버튼 ── */
+  .float-btns {
+    position: fixed;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 99;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .float-btn {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.18);
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+  }
+  .float-btn:hover, .float-btn:focus-visible { transform: scale(1.1); box-shadow: 0 4px 14px rgba(0,0,0,0.22); }
+  .float-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .float-btn.kakao { background: #FEE500; }
+  .float-btn.reserve { background: #03C75A; }
+  .float-btn.loc { background: var(--accent); }
+
+  /* ── 첫 화면 ── */
+  .hero {
+    height: 100dvh;
+    min-height: 580px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #0d1b2a;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0d1b2a 0%, #163550 55%, #1b6ca8 100%);
+  }
+  .hero-bg::before {
+    content: '';
+    position: absolute;
+    width: 520px; height: 520px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(27,108,168,0.22) 0%, transparent 70%);
+    right: -100px; top: -100px;
+  }
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 0 1.5rem;
+    color: var(--white);
+  }
+  .hero-badge {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 0.28rem 0.9rem;
+    border-radius: 20px;
+    margin-bottom: 1.4rem;
+  }
+  .hero-title {
+    font-size: clamp(2.1rem, 6vw, 4rem);
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1.2rem;
+  }
+  .hero-title .accent { color: #7ec8e3; }
+  .hero-sub {
+    font-size: clamp(0.92rem, 2vw, 1.1rem);
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 2.4rem;
+    line-height: 1.75;
+  }
+  .hero-actions {
+    display: flex;
+    gap: 0.9rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn-primary {
+    background: var(--white);
+    color: var(--accent-dark);
+    font-size: 0.94rem;
+    font-weight: 800;
+    padding: 0.82rem 1.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex; align-items: center;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--accent-light); transform: translateY(-1px); }
+  .btn-primary:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .btn-outline {
+    border: 1.5px solid rgba(255,255,255,0.5);
+    color: var(--white);
+    font-size: 0.94rem;
+    font-weight: 600;
+    padding: 0.82rem 1.9rem;
+    border-radius: 6px;
+    text-decoration: none;
+    min-height: 44px;
+    display: inline-flex; align-items: center;
+    transition: background 0.2s, border-color 0.2s;
+    cursor: pointer;
+  }
+  .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+  .btn-outline:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .scroll-label {
+    position: absolute;
+    bottom: 1.8rem;
+    left: 50%;
+    transform: translateX(-50%);
+    color: rgba(255,255,255,0.45);
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    animation: bob 2s ease-in-out infinite;
+  }
+  @keyframes bob {
+    0%,100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(5px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .scroll-label { animation: none; } }
+
+  /* ── 공통 섹션 ── */
+  section { padding: 80px 5vw; }
+  .section-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-size: clamp(1.55rem, 3.5vw, 2.3rem);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin-bottom: 0.7rem;
+  }
+  .section-desc {
+    font-size: 0.97rem;
+    color: var(--ink-soft);
+    line-height: 1.75;
+    max-width: 500px;
+  }
+
+  /* ── 진료과목 ── */
+  .treatments { background: var(--surface-gray); }
+  .treatments-header { text-align: center; margin-bottom: 3rem; }
+  .treatments-header .section-desc { margin: 0 auto; }
+  .treatment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 1.1rem;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .treatment-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 1.8rem 1.4rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.055);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .treatment-card:hover { transform: translateY(-3px); box-shadow: 0 7px 22px rgba(27,108,168,0.12); }
+  .treatment-icon {
+    width: 50px; height: 50px;
+    margin: 0 auto 0.9rem;
+    background: var(--accent-light);
+    border-radius: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .treatment-name {
+    font-size: 0.98rem;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+  .treatment-desc {
+    font-size: 0.81rem;
+    color: var(--ink-soft);
+    line-height: 1.55;
+  }
+
+  /* ── 특장점 ── */
+  .features { background: var(--white); }
+  .features-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .feature-list { list-style: none; margin-top: 2rem; display: flex; flex-direction: column; gap: 1.3rem; }
+  .feature-item { display: flex; gap: 1rem; align-items: flex-start; }
+  .feature-num {
+    flex-shrink: 0;
+    width: 34px; height: 34px;
+    background: var(--accent);
+    color: var(--white);
+    border-radius: 50%;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feature-text strong { display: block; font-size: 0.97rem; font-weight: 800; margin-bottom: 0.2rem; }
+  .feature-text p { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.6; }
+  .features-visual {
+    background: var(--accent-light);
+    border-radius: 16px;
+    height: 370px;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+    gap: 0.6rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+  }
+
+  /* ── 진료시간 + 오시는 길 ── */
+  .info { background: var(--ink); color: var(--white); }
+  .info-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+  }
+  .info .section-label { color: #7ec8e3; }
+  .info .section-title { color: var(--white); }
+  .hours-table { margin-top: 1.8rem; width: 100%; border-collapse: collapse; }
+  .hours-table tr + tr td { border-top: 1px solid rgba(255,255,255,0.1); }
+  .hours-table td { padding: 0.72rem 0; font-size: 0.9rem; }
+  .hours-table td:first-child { color: rgba(255,255,255,0.6); width: 55%; }
+  .hours-table td:last-child { font-weight: 700; }
+  .hours-note { margin-top: 0.9rem; font-size: 0.8rem; color: rgba(255,255,255,0.45); }
+  .map-box {
+    margin-top: 1.8rem;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.83rem;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 0.04em;
+  }
+  .address-info { margin-top: 1rem; font-size: 0.87rem; color: rgba(255,255,255,0.62); line-height: 1.8; }
+  .address-info strong { display: block; color: var(--white); font-weight: 700; }
+
+  /* ── 상담 CTA ── */
+  .cta { background: var(--accent); text-align: center; padding: 72px 5vw; }
+  .cta-title { font-size: clamp(1.45rem, 3.5vw, 2.1rem); font-weight: 900; color: var(--white); letter-spacing: -0.02em; margin-bottom: 0.6rem; }
+  .cta-sub { font-size: 0.97rem; color: rgba(255,255,255,0.78); margin-bottom: 2rem; }
+  .cta-btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: var(--white);
+    color: var(--accent-dark);
+    font-size: 0.97rem; font-weight: 800;
+    padding: 0.88rem 2.3rem;
+    border-radius: 6px;
+    text-decoration: none;
+    min-height: 44px;
+    transition: background 0.2s, transform 0.15s;
+    cursor: pointer;
+  }
+  .cta-btn:hover { background: var(--accent-light); transform: translateY(-1px); }
+  .cta-btn:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+  /* ── 맨 아래 정보 칸 ── */
+  .footer { background: #111827; color: rgba(255,255,255,0.48); padding: 2.5rem 5vw; font-size: 0.81rem; line-height: 1.9; }
+  .footer-inner { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
+  .footer-logo { font-size: 1.05rem; font-weight: 800; color: rgba(255,255,255,0.82); margin-bottom: 0.4rem; }
+  .footer-right { text-align: right; }
+  .footer-right a { color: rgba(255,255,255,0.45); text-decoration: none; }
+  .footer-right a:hover { color: rgba(255,255,255,0.78); }
+
+  /* ── 반응형 ── */
+  @media (max-width: 768px) {
+    .nav-links { display: none; }
+    .nav-toggle { display: flex; }
+    .nav-links.open {
+      display: flex;
+      flex-direction: column;
+      position: absolute;
+      top: 68px; left: 0; right: 0;
+      background: var(--white);
+      padding: 1rem 5vw 1.5rem;
+      border-bottom: 1px solid var(--line);
+      gap: 0.75rem;
+    }
+    .float-btns { right: 0.5rem; }
+    .features-inner { grid-template-columns: 1fr; gap: 2rem; }
+    .features-visual { height: 180px; }
+    .info-inner { grid-template-columns: 1fr; gap: 2.5rem; }
+    .footer-inner { flex-direction: column; }
+    .footer-right { text-align: left; }
+  }
+  @media (max-width: 480px) {
+    section { padding: 56px 5vw; }
+    .treatment-grid { grid-template-columns: repeat(2, 1fr); gap: 0.7rem; }
+    .treatment-card { padding: 1.3rem 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 맨 위 메뉴 줄 -->
+<header class="nav">
+  <a href="#" class="nav-logo" aria-label="홈">○○<span>치과</span></a>
+  <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" onclick="toggleMenu(this)">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+  </button>
+  <nav aria-label="주 메뉴">
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#treatments">진료과목</a></li>
+      <li><a href="#features">병원 안내</a></li>
+      <li><a href="#info">진료시간</a></li>
+      <li><a href="#info">오시는 길</a></li>
+      <li><a href="tel:00-0000-0000" class="nav-cta">전화 예약</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- 플로팅 버튼 -->
+<div class="float-btns">
+  <a href="#" class="float-btn kakao" aria-label="카카오톡 상담">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="#3C1E1E" aria-hidden="true">
+      <path d="M12 2C6.48 2 2 5.86 2 10.6c0 2.98 1.74 5.6 4.37 7.18L5.5 22l4.32-2.3A11.3 11.3 0 0 0 12 19.2c5.52 0 10-3.86 10-8.6S17.52 2 12 2z"/>
+    </svg>
+  </a>
+  <a href="#" class="float-btn reserve" aria-label="온라인 예약">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+  </a>
+  <a href="#info" class="float-btn loc" aria-label="오시는 길">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true">
+      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/>
+    </svg>
+  </a>
+</div>
+
+<!-- 첫 화면 -->
+<section class="hero" aria-label="첫 화면">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="hero-content">
+    <span class="hero-badge">Dental Clinic</span>
+    <h1 class="hero-title">
+      당신의 미소를<br><span class="accent">더 오래</span> 지킵니다
+    </h1>
+    <p class="hero-sub">
+      정확한 진단과 세심한 치료로<br>
+      오래도록 건강한 치아를 함께 만들어 갑니다
+    </p>
+    <div class="hero-actions">
+      <a href="tel:00-0000-0000" class="btn-primary">전화 예약하기</a>
+      <a href="#treatments" class="btn-outline">진료과목 보기</a>
+    </div>
+  </div>
+  <div class="scroll-label" aria-hidden="true">
+    SCROLL
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:block;margin:3px auto 0">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </div>
+</section>
+
+<!-- 진료과목 -->
+<section class="treatments" id="treatments" aria-labelledby="t-title">
+  <div class="treatments-header">
+    <p class="section-label">Treatments</p>
+    <h2 class="section-title" id="t-title">진료과목</h2>
+    <p class="section-desc">각 분야의 전문적인 치료를 통해 최적의 결과를 드립니다.</p>
+  </div>
+  <div class="treatment-grid">
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <path d="M12 2C9.5 2 7 4 7 7c0 2 .8 3.5 2 5l1 6h4l1-6c1.2-1.5 2-3 2-5 0-3-2.5-5-5-5z"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">임플란트</h3>
+      <p class="treatment-desc">자연치아에 가장 가까운 반영구적 치아 회복</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <path d="M6 3h12M6 8h12M6 13h8"/><circle cx="17" cy="15" r="3"/><path d="M17 14v2M16 15h2"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">교정</h3>
+      <p class="treatment-desc">투명 교정부터 일반 교정까지 맞춤 솔루션</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">충치치료</h3>
+      <p class="treatment-desc">정밀 진단으로 치아를 최대한 보존하는 치료</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <path d="M3 6c0 0 3-2 6 0s6 0 6 0"/><path d="M3 10c0 0 3-2 6 0s6 0 6 0"/><path d="M3 14c0 0 3-2 6 0s6 0 6 0"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">잇몸치료</h3>
+      <p class="treatment-desc">치주질환 예방 및 체계적인 잇몸 관리</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <path d="M12 3l1.5 4.5h4.5l-3.6 2.6 1.4 4.4L12 12l-3.8 2.5 1.4-4.4L6 7.5h4.5z"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">신경치료</h3>
+      <p class="treatment-desc">통증 없는 정밀 신경 처치로 치아를 살립니다</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-3.3 3.6-6 8-6s8 2.7 8 6"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">소아치과</h3>
+      <p class="treatment-desc">아이 눈높이에 맞춘 편안하고 안심되는 진료</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">미백</h3>
+      <p class="treatment-desc">안전하고 밝은 미소를 만드는 전문 치아미백</p>
+    </article>
+
+    <article class="treatment-card">
+      <div class="treatment-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.8">
+          <path d="M3 12c0-5 3-9 9-9s9 4 9 9"/><path d="M5 19c1-2 4-3 7-3s6 1 7 3"/><path d="M12 3v18"/>
+        </svg>
+      </div>
+      <h3 class="treatment-name">스케일링</h3>
+      <p class="treatment-desc">정기적인 치석 제거로 구강 건강의 기본을</p>
+    </article>
+
+  </div>
+</section>
+
+<!-- 병원 특장점 -->
+<section class="features" id="features" aria-labelledby="f-title">
+  <div class="features-inner">
+    <div>
+      <p class="section-label">Why Us</p>
+      <h2 class="section-title" id="f-title">왜 ○○치과인가요?</h2>
+      <p class="section-desc">경험과 기술을 갖춘 의료진이 처음부터 끝까지 함께합니다.</p>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <span class="feature-num" aria-hidden="true">01</span>
+          <div class="feature-text">
+            <strong>풍부한 임상 경험</strong>
+            <p>다양한 증례를 통해 쌓아온 노하우로 안전하고 정확한 치료를 제공합니다.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-num" aria-hidden="true">02</span>
+          <div class="feature-text">
+            <strong>최신 디지털 장비</strong>
+            <p>3D CT·디지털 스캐너 등 첨단 장비로 정밀 진단합니다.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-num" aria-hidden="true">03</span>
+          <div class="feature-text">
+            <strong>철저한 멸균·소독</strong>
+            <p>국제 기준의 위생 관리로 안전한 진료 환경을 유지합니다.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <span class="feature-num" aria-hidden="true">04</span>
+          <div class="feature-text">
+            <strong>충분한 상담 시간</strong>
+            <p>치료 전 충분한 설명으로 환자가 직접 선택할 수 있도록 돕습니다.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <div class="features-visual" role="img" aria-label="병원 내부 사진 자리">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1b6ca8" stroke-width="1.4" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+      </svg>
+      <span>병원 사진이 들어갑니다</span>
+    </div>
+  </div>
+</section>
+
+<!-- 진료시간 + 오시는 길 -->
+<section class="info" id="info" aria-labelledby="i-title">
+  <div class="info-inner">
+    <div>
+      <p class="section-label">Hours</p>
+      <h2 class="section-title" id="i-title">진료시간</h2>
+      <table class="hours-table" aria-label="진료시간표">
+        <tbody>
+          <tr><td>월 · 화 · 수 · 금</td><td>09:00 — 18:00</td></tr>
+          <tr><td>목요일</td><td>09:00 — 20:00</td></tr>
+          <tr><td>토요일</td><td>09:00 — 13:00</td></tr>
+          <tr><td>점심시간</td><td>13:00 — 14:00</td></tr>
+        </tbody>
+      </table>
+      <p class="hours-note">일요일 · 공휴일 휴진</p>
+    </div>
+    <div>
+      <p class="section-label">Location</p>
+      <h2 class="section-title">오시는 길</h2>
+      <div class="map-box" role="img" aria-label="지도 자리">지도가 들어갑니다</div>
+      <div class="address-info">
+        <strong>주소</strong>○○시 ○○구 ○○로 000, ○층
+        <strong style="margin-top:0.55rem">전화</strong>00-0000-0000
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 상담 CTA -->
+<section class="cta" aria-labelledby="cta-title">
+  <h2 class="cta-title" id="cta-title">지금 바로 상담 예약하세요</h2>
+  <p class="cta-sub">전화 한 통으로 빠르고 편리하게 예약할 수 있습니다</p>
+  <a href="tel:00-0000-0000" class="cta-btn">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="M22 16.9v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.8 19.8 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.81a16 16 0 0 0 6.29 6.29l.95-.95a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.9z"/>
+    </svg>
+    전화로 예약하기
+  </a>
+</section>
+
+<!-- 맨 아래 정보 칸 -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">○○치과</div>
+      대표자 : ○○○ &nbsp;|&nbsp; 사업자등록번호 : 000-00-00000<br>
+      주소 : ○○시 ○○구 ○○로 000<br>
+      전화 : 00-0000-0000 &nbsp;|&nbsp; 이메일 : email@example.com
+    </div>
+    <div class="footer-right">
+      <a href="#">개인정보처리방침</a><br>
+      © 2024 ○○치과. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script>
+  function toggleMenu(btn) {
+    var nav = document.getElementById('navLinks');
+    var open = nav.classList.toggle('open');
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? '메뉴 닫기' : '메뉴 열기');
+  }
+  document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+    a.addEventListener('click', function(e) {
+      var id = this.getAttribute('href').slice(1);
+      if (!id) return;
+      var el = document.getElementById(id);
+      if (el) {
+        e.preventDefault();
+        el.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('navLinks').classList.remove('open');
+      }
+    });
+  });
+</script>
+</body>
+</html>
